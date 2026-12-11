@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { id: "work", label: "PROJECTS" },
   { id: "skills", label: "SKILLS" },
   { id: "experience", label: "EXPERIENCE" },
+  { id: "contact", label: "CONTACT" },
 ];
 
 export function Navbar({ activeSection, onOpenResume, onBrandClick }: NavbarProps) {
@@ -68,23 +69,6 @@ export function Navbar({ activeSection, onOpenResume, onBrandClick }: NavbarProp
           >
             RESUME
           </button>
-
-          <a
-            href="#contact"
-            className={`relative font-mono text-[0.75rem] tracking-[0.12em] transition-colors ${
-              activeSection === "contact" ? "text-[#f1f5f9]" : "text-[#9aa7b8] hover:text-[#f1f5f9]"
-            }`}
-          >
-            CONTACT
-            {activeSection === "contact" && (
-              <motion.span
-                layoutId="active-nav-underline"
-                transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                aria-hidden="true"
-                className="grad-primary-bg absolute -bottom-1.5 left-0 right-0 h-[1.5px] rounded-full"
-              />
-            )}
-          </a>
         </nav>
 
         <button
@@ -131,13 +115,6 @@ export function Navbar({ activeSection, onOpenResume, onBrandClick }: NavbarProp
               >
                 RESUME
               </button>
-              <a
-                href="#contact"
-                onClick={handleLinkClick}
-                className="font-mono text-[0.85rem] tracking-[0.12em] text-[#9aa7b8] hover:text-white"
-              >
-                CONTACT
-              </a>
             </div>
           </motion.div>
         )}

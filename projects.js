@@ -374,6 +374,7 @@ window.PORTFOLIO_PROJECTS = [
     id: "teledyne-capstone",
     number: "03",
     accent: "purple",
+    status: "IN PROGRESS",
     bannerTheme: "linear-gradient(135deg, rgba(59, 130, 246, 0.30) 0%, rgba(168, 85, 247, 0.28) 100%)",
     tags: [
       { label: "ROBOTICS & VISION", category: "robotics" },

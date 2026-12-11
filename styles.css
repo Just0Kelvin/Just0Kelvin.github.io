@@ -640,11 +640,54 @@ button {
 }
 
 .project-thumb {
+  position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
   background-color: var(--bg-elevated);
+}
+
+.project-status-badge {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  color: #ecfdf5;
+  background-color: rgba(11, 14, 20, 0.8);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.project-status-badge--inline {
+  position: static;
+  background-color: rgba(16, 185, 129, 0.14);
+}
+
+.project-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--emerald);
+  animation: statusPulse 2.2s ease-out infinite;
+}
+
+.case-banner-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
 }
 
 .project-thumb img {
@@ -1910,7 +1953,8 @@ button {
   }
 
   .hero-glow,
-  .status-dot {
+  .status-dot,
+  .project-status-dot {
     animation: none;
   }
 

@@ -61,6 +61,9 @@
         const thumbStyle = project.thumbnailScale
           ? ` style="--thumb-scale: ${Number(project.thumbnailScale)}"`
           : "";
+        const statusBadgeHtml = project.status
+          ? `<span class="project-status-badge"><span class="project-status-dot" aria-hidden="true"></span>${escapeHtml(project.status)}</span>`
+          : "";
         const tagsHtml = renderTagChips(project.tags);
 
         return `
@@ -80,6 +83,7 @@
                 loading="lazy"
                 decoding="async"
               />
+              ${statusBadgeHtml}
             </div>
             <div class="project-card-body">
               <div class="project-card-meta">
@@ -309,6 +313,9 @@
     }
 
     const bannerStyle = project.bannerTheme ? ` style="background: ${escapeHtml(project.bannerTheme)};"` : "";
+    const bannerStatusHtml = project.status
+      ? `<span class="project-status-badge project-status-badge--inline"><span class="project-status-dot" aria-hidden="true"></span>${escapeHtml(project.status)}</span>`
+      : "";
 
     modalBodyEl.innerHTML = `
       <div class="case-banner"${bannerStyle}>
@@ -323,7 +330,10 @@
           <div class="modal-tags">${tagsHtml}</div>
           <h3 class="case-banner-title" id="modal-title">${escapeHtml(project.title)}</h3>
           <p class="case-banner-sub">${escapeHtml(project.subtitle || project.role || "")}</p>
-          <span class="case-banner-date">${escapeHtml(project.timeline || "")}</span>
+          <div class="case-banner-meta">
+            <span class="case-banner-date">${escapeHtml(project.timeline || "")}</span>
+            ${bannerStatusHtml}
+          </div>
         </div>
       </div>
 

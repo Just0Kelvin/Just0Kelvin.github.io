@@ -47,11 +47,17 @@ const PORTRAIT_SLIDES: PortraitSlide[] = [
   },
 ];
 
+// Clone first slide at the end so wrap-around always slides smoothly from the right
+const TRACK_SLIDES: PortraitSlide[] = [...PORTRAIT_SLIDES, PORTRAIT_SLIDES[0]];
+
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Hero({ onOpenResume }: HeroProps) {
-  const [slideIdx, setSlideIdx] = useState(0);
+  const [trackIdx, setTrackIdx] = useState(0);
+  const [instantReset, setInstantReset] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+
+  const activeSlideIdx = trackIdx % PORTRAIT_SLIDES.length;
 
   const pointerX = useMotionValue(0.5);
   const pointerY = useMotionValue(0.5);
@@ -65,22 +71,25 @@ export function Hero({ onOpenResume }: HeroProps) {
   const glareBackground = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255, 255, 255, 0.16), transparent 58%)`;
 
   useEffect(() => {
-    PORTRAIT_SLIDES.slice(1).forEach((s) => {
-      const img = new Image();
-      img.src = s.src;
-      if (typeof img.decode === "function") {
-        img.decode().catch(() => {});
-      }
-    });
-  }, []);
-
-  useEffect(() => {
     if (isPaused) return;
     const timer = window.setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % PORTRAIT_SLIDES.length);
+      setInstantReset(false);
+      setTrackIdx((prev) => (prev >= PORTRAIT_SLIDES.length ? 1 : prev + 1));
     }, 4500);
     return () => window.clearInterval(timer);
   }, [isPaused]);
+
+  const handleTrackComplete = () => {
+    if (trackIdx === PORTRAIT_SLIDES.length) {
+      setInstantReset(true);
+      setTrackIdx(0);
+    }
+  };
+
+  const handleSelectSlide = (idx: number) => {
+    setInstantReset(false);
+    setTrackIdx(idx);
+  };
 
   const handlePortraitMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -94,7 +103,7 @@ export function Hero({ onOpenResume }: HeroProps) {
     pointerY.set(0.5);
   };
 
-  const currentSlide = PORTRAIT_SLIDES[slideIdx];
+  const currentSlide = PORTRAIT_SLIDES[activeSlideIdx];
 
   return (
     <section
@@ -211,6 +220,22 @@ export function Hero({ onOpenResume }: HeroProps) {
           style={{ perspective: 900 }}
           className="w-full max-w-[300px] justify-self-start lg:max-w-[360px] lg:justify-self-end"
         >
+          {/* Prominent ME heading above the portrait showcase */}
+          <div className="mb-2.5 flex items-baseline justify-between px-0.5">
+            <div className="flex items-center gap-2.5">
+              <span className="grad-display-text font-sans text-[1.5rem] font-extrabold tracking-[0.18em] leading-none sm:text-[1.7rem]">
+                ME
+              </span>
+              <span
+                aria-hidden="true"
+                className="grad-primary-bg block h-[2px] w-8 rounded-full"
+              />
+            </div>
+            <span className="font-mono text-[0.7rem] tracking-[0.12em] text-[#6f7d90] tabular-nums">
+              0{activeSlideIdx + 1} / 0{PORTRAIT_SLIDES.length}
+            </span>
+          </div>
+
           <motion.div
             onMouseEnter={() => setIsPaused(true)}
             onMouseMove={handlePortraitMove}
@@ -221,24 +246,35 @@ export function Hero({ onOpenResume }: HeroProps) {
             className="grad-primary-bg group relative aspect-[4/5] overflow-hidden rounded-lg p-[1.5px] shadow-[0_22px_48px_rgba(0,0,0,0.52)] hover:shadow-[0_26px_56px_rgba(59,130,246,0.22)]"
           >
             <div className="relative h-full w-full overflow-hidden rounded-[7px] bg-[#111622] transition-transform duration-300 group-hover:scale-[1.02]">
-              <AnimatePresence initial={false}>
-                <motion.img
-                  key={currentSlide.src}
-                  src={currentSlide.src}
-                  alt={currentSlide.alt}
-                  loading="eager"
-                  decoding="sync"
-                  style={{
-                    objectPosition: currentSlide.objectPosition,
-                    willChange: "transform",
-                  }}
-                  initial={{ x: "100%" }}
-                  animate={{ x: "0%" }}
-                  exit={{ x: "-100%" }}
-                  transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-              </AnimatePresence>
+              {/* Pre-mounted continuous horizontal track for silky 60fps right-to-left sliding */}
+              <motion.div
+                className="flex h-full w-full"
+                style={{ willChange: "transform" }}
+                animate={{ x: `-${trackIdx * 100}%` }}
+                transition={
+                  instantReset
+                    ? { duration: 0 }
+                    : { duration: 0.68, ease: [0.22, 1, 0.36, 1] }
+                }
+                onAnimationComplete={handleTrackComplete}
+              >
+                {TRACK_SLIDES.map((slide, idx) => (
+                  <div
+                    key={`${slide.src}-${idx}`}
+                    className="h-full w-full shrink-0 overflow-hidden"
+                  >
+                    <img
+                      src={slide.src}
+                      alt={idx < PORTRAIT_SLIDES.length ? slide.alt : ""}
+                      aria-hidden={idx >= PORTRAIT_SLIDES.length}
+                      loading="eager"
+                      decoding="sync"
+                      style={{ objectPosition: slide.objectPosition }}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ))}
+              </motion.div>
 
               {/* Subtle bottom scrim & slide indicator pills */}
               <div
@@ -251,7 +287,7 @@ export function Hero({ onOpenResume }: HeroProps) {
                 aria-label="Portrait slides"
               >
                 {PORTRAIT_SLIDES.map((s, idx) => {
-                  const active = idx === slideIdx;
+                  const active = idx === activeSlideIdx;
                   return (
                     <button
                       key={s.src}
@@ -259,7 +295,7 @@ export function Hero({ onOpenResume }: HeroProps) {
                       role="tab"
                       aria-selected={active}
                       aria-label={`Show portrait ${idx + 1}`}
-                      onClick={() => setSlideIdx(idx)}
+                      onClick={() => handleSelectSlide(idx)}
                       className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
                         active
                           ? "grad-primary-bg w-5"

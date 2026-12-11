@@ -11,7 +11,13 @@ interface ProjectCardProps {
 
 const ACCENT_CLASSES: Record<
   ProjectAccent,
-  { hoverBorder: string; numHover: string; glowColor: string; cueText: string }
+  {
+    hoverBorder: string;
+    numHover: string;
+    glowColor: string;
+    cueText: string;
+    hex: string;
+  }
 > = {
   blue: {
     hoverBorder:
@@ -19,6 +25,7 @@ const ACCENT_CLASSES: Record<
     numHover: "group-hover:text-[#60a5fa] group-focus-visible:text-[#60a5fa]",
     glowColor: "rgba(96, 165, 250, 0.14)",
     cueText: "group-hover:text-[#60a5fa]",
+    hex: "#60a5fa",
   },
   purple: {
     hoverBorder:
@@ -26,6 +33,7 @@ const ACCENT_CLASSES: Record<
     numHover: "group-hover:text-[#c084fc] group-focus-visible:text-[#c084fc]",
     glowColor: "rgba(192, 132, 252, 0.14)",
     cueText: "group-hover:text-[#c084fc]",
+    hex: "#c084fc",
   },
   cyan: {
     hoverBorder:
@@ -33,6 +41,7 @@ const ACCENT_CLASSES: Record<
     numHover: "group-hover:text-[#2dd4bf] group-focus-visible:text-[#2dd4bf]",
     glowColor: "rgba(45, 212, 191, 0.14)",
     cueText: "group-hover:text-[#2dd4bf]",
+    hex: "#2dd4bf",
   },
   amber: {
     hoverBorder:
@@ -40,6 +49,7 @@ const ACCENT_CLASSES: Record<
     numHover: "group-hover:text-[#fbbf24] group-focus-visible:text-[#fbbf24]",
     glowColor: "rgba(251, 191, 36, 0.14)",
     cueText: "group-hover:text-[#fbbf24]",
+    hex: "#fbbf24",
   },
 };
 
@@ -74,19 +84,19 @@ export function ProjectCard({
       type="button"
       onClick={onSelect}
       onMouseMove={handleMouseMove}
-      initial={{ opacity: 0, y: 22 }}
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{
-        duration: 0.45,
+        duration: 0.44,
         delay: Math.min(index * 0.06, 0.3),
         ease: [0.22, 1, 0.36, 1],
       }}
       whileHover={{ y: -4 }}
       whileTap={{ scale: 0.99 }}
       aria-label={`Inspect project ${project.number}: ${project.title}`}
-      className={`group relative flex w-full cursor-pointer flex-col overflow-hidden rounded-[10px] border border-white/[0.08] bg-[#131826] p-0 text-left text-inherit transition-colors duration-200 hover:bg-[#171e2f] focus-visible:outline-none ${accentStyle.hoverBorder} ${
-        featured ? "md:grid md:grid-cols-[1.15fr_0.85fr] md:items-stretch" : ""
+      className={`group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-[10px] border border-white/[0.08] bg-[#131826] p-0 text-left text-inherit transition-colors duration-200 hover:bg-[#171e2f] focus-visible:outline-none ${accentStyle.hoverBorder} ${
+        featured ? "md:grid md:grid-cols-[445px_1fr] md:items-stretch" : ""
       }`}
     >
       {/* Pointer-tracking spotlight */}
@@ -96,17 +106,38 @@ export function ProjectCard({
         className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
       />
 
+      {/* Top accent scan line on hover */}
+      <span
+        aria-hidden="true"
+        style={{ backgroundColor: accentStyle.hex }}
+        className="pointer-events-none absolute top-0 right-0 left-0 z-20 h-[2px] origin-left scale-x-0 transition-transform duration-300 ease-out group-hover:scale-x-100"
+      />
+
       <div
-        className={`relative aspect-[16/10] w-full overflow-hidden border-b border-white/[0.08] ${
-          featured ? "md:h-full md:border-r md:border-b-0" : ""
+        style={project.thumbnailBg ? { backgroundColor: project.thumbnailBg } : undefined}
+        className={`relative w-full overflow-hidden border-b border-white/[0.08] ${
+          featured
+            ? "aspect-[890/475] md:h-full md:border-r md:border-b-0"
+            : "aspect-[16/10]"
         } ${
-          project.thumbnailLight
-            ? "bg-white p-3.5"
-            : project.thumbnailContain
+          project.thumbnailLight && !project.thumbnailBg
+            ? "bg-white p-2.5"
+            : project.thumbnailContain || project.thumbnailBlurFill
               ? "bg-[#090c11]"
-              : "bg-[#111622]"
+              : project.thumbnailBg
+                ? ""
+                : "bg-[#111622]"
         }`}
       >
+        {project.thumbnailBlurFill && (
+          <img
+            src={project.thumbnail}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full scale-115 object-cover opacity-55 blur-xl brightness-75 saturate-110"
+          />
+        )}
+
         <img
           src={project.thumbnail}
           alt={project.thumbnailAlt || project.title}
@@ -118,13 +149,15 @@ export function ProjectCard({
               transform: `scale(${thumbScale})`,
             } as React.CSSProperties
           }
-          className={`h-full w-full transition-transform duration-300 ease-out group-hover:[transform:scale(calc(var(--thumb-scale)*1.035))] ${
-            project.thumbnailLight || project.thumbnailContain ? "object-contain" : "object-cover"
+          className={`relative z-[1] h-full w-full transition-transform duration-300 ease-out group-hover:[transform:scale(calc(var(--thumb-scale)*1.035))] ${
+            project.thumbnailLight || project.thumbnailContain || project.thumbnailBlurFill
+              ? "object-contain"
+              : "object-cover"
           }`}
         />
 
         {project.status && (
-          <span className="pointer-events-none absolute top-2.5 right-2.5 z-[2] inline-flex items-center gap-1.5 rounded-full border border-[#34d399]/45 bg-[#0b0e14]/80 px-2.5 py-1 font-mono text-[0.65rem] font-medium tracking-[0.09em] text-[#ecfdf5] backdrop-blur-md">
+          <span className="pointer-events-none absolute top-2.5 right-2.5 z-[2] inline-flex items-center gap-1.5 rounded-full border border-[#34d399]/45 bg-[#0b0e14]/80 px-2.5 py-0.5 font-mono text-[0.62rem] font-medium tracking-[0.09em] text-[#ecfdf5] backdrop-blur-md">
             <span
               className="status-pulse h-1.5 w-1.5 rounded-full bg-[#34d399]"
               aria-hidden="true"
@@ -135,14 +168,14 @@ export function ProjectCard({
       </div>
 
       <div
-        className={`relative z-[2] flex flex-1 flex-col justify-between gap-2.5 ${
-          featured ? "p-6 md:justify-center md:gap-3.5 md:px-8 md:py-7" : "px-5 pt-5 pb-5"
+        className={`relative z-[2] flex flex-1 flex-col justify-between gap-2 ${
+          featured ? "p-5 md:justify-center md:gap-2.5 md:px-7 md:py-5" : "px-5 pt-4 pb-4.5"
         }`}
       >
-        <div className="flex flex-col gap-2.5">
-          <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`font-mono text-[0.82rem] font-medium tabular-nums text-[#6f7d90] transition-colors ${accentStyle.numHover}`}
+              className={`font-mono text-[0.78rem] font-medium tabular-nums text-[#6f7d90] transition-colors ${accentStyle.numHover}`}
             >
               {project.number}
             </span>
@@ -150,7 +183,7 @@ export function ProjectCard({
               {project.tags.map((tag) => (
                 <span
                   key={`${project.id}-${tag.label}`}
-                  className={`rounded-[3px] border px-2 py-[0.2rem] font-mono text-[0.66rem] tracking-[0.1em] ${
+                  className={`rounded-[3px] border px-1.5 py-[0.15rem] font-mono text-[0.62rem] tracking-[0.08em] ${
                     TAG_CATEGORY_CLASSES[tag.category]
                   }`}
                 >
@@ -161,25 +194,27 @@ export function ProjectCard({
           </div>
 
           <h3
-            className={`m-0 font-sans font-semibold leading-[1.3] tracking-[-0.015em] text-[#f1f5f9] transition-colors group-hover:text-white ${
-              featured ? "text-[1.25rem] md:text-[1.48rem]" : "text-[1.2rem]"
+            className={`m-0 font-sans font-semibold leading-[1.28] tracking-[-0.015em] text-[#f1f5f9] transition-colors group-hover:text-white ${
+              featured ? "text-[1.2rem] md:text-[1.38rem]" : "text-[1.08rem]"
             }`}
           >
             {project.title}
           </h3>
 
-          <p className="m-0 text-[0.92rem] leading-[1.55] text-[#9aa7b8]">{project.summary}</p>
+          <p className="m-0 line-clamp-2 text-[0.83rem] leading-[1.48] text-[#9aa7b8]">
+            {project.summary}
+          </p>
         </div>
 
-        <div className="mt-2 flex items-center justify-between border-t border-white/[0.06] pt-3">
-          <span className="font-mono text-[0.7rem] text-[#6f7d90]">
+        <div className="mt-1 flex items-center justify-between border-t border-white/[0.06] pt-2.5">
+          <span className="font-mono text-[0.66rem] text-[#6f7d90]">
             {featured && project.role ? project.role : project.timeline || "Case study"}
           </span>
           <span
-            className={`inline-flex items-center gap-1 font-mono text-[0.72rem] text-[#9aa7b8] transition-colors ${accentStyle.cueText}`}
+            className={`inline-flex items-center gap-1 font-mono text-[0.68rem] text-[#9aa7b8] transition-colors ${accentStyle.cueText}`}
           >
             Inspect
-            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUpRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </span>
         </div>
       </div>

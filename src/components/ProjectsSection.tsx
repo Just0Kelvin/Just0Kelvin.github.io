@@ -4,7 +4,7 @@ import { ProjectCard } from "./ProjectCard";
 
 interface ProjectsSectionProps {
   projects: Project[];
-  onSelectProject: (index: number) => void;
+  onSelectProject: (index: number, initialImageSrc?: string) => void;
 }
 
 export function ProjectsSection({ projects, onSelectProject }: ProjectsSectionProps) {
@@ -12,7 +12,7 @@ export function ProjectsSection({ projects, onSelectProject }: ProjectsSectionPr
 
   return (
     <section
-      className="border-b border-white/[0.08] py-14 md:py-[4.75rem]"
+      className="relative border-b border-white/[0.08] py-12 md:py-14"
       id="work"
       aria-labelledby="work-heading"
     >
@@ -22,7 +22,7 @@ export function ProjectsSection({ projects, onSelectProject }: ProjectsSectionPr
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="group mb-9 flex flex-wrap items-baseline justify-between gap-4"
+          className="group mb-7 flex flex-wrap items-baseline justify-between gap-4"
         >
           <div className="inline-flex flex-col gap-2">
             <h2
@@ -37,12 +37,12 @@ export function ProjectsSection({ projects, onSelectProject }: ProjectsSectionPr
             />
           </div>
 
-          <p className="m-0 text-[0.85rem] text-[#6f7d90]">
+          <p className="m-0 text-[0.83rem] text-[#6f7d90]">
             Select any project to inspect overview, specs, CAD, and photos.
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2" role="list">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2" role="list">
           {projects.map((project, idx) => {
             const isFeatured = hasFeaturedLead && idx === 0;
             return (

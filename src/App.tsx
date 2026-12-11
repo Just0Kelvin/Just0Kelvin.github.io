@@ -12,6 +12,7 @@ import { ResumeModal } from "./components/ResumeModal";
 
 export function App() {
   const [activeProjectIndex, setActiveProjectIndex] = useState<number | null>(null);
+  const [initialLightboxSrc, setInitialLightboxSrc] = useState<string | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
 
@@ -83,18 +84,21 @@ export function App() {
         onBrandClick={handleBrandClick}
       />
 
-      <main>
+      <main className="relative z-[1]">
         <Hero onOpenResume={() => setResumeOpen(true)} />
         <ProjectsSection
           projects={PROJECTS}
-          onSelectProject={(idx) => setActiveProjectIndex(idx)}
+          onSelectProject={(idx, imageSrc) => {
+            setInitialLightboxSrc(imageSrc ?? null);
+            setActiveProjectIndex(idx);
+          }}
         />
         <SkillsSection />
         <ExperienceSection />
         <ContactSection />
       </main>
 
-      <footer className="border-t border-white/[0.08] py-7">
+      <footer className="relative z-[1] border-t border-white/[0.08] py-7">
         <div className="mx-auto flex w-[min(100%-3rem,1100px)] flex-wrap justify-between gap-4 font-mono text-[0.74rem] text-[#6f7d90]">
           <span>© {new Date().getFullYear()} Kelvin Quach</span>
           <span>B.S. Mechanical Engineering · UC Santa Barbara</span>
@@ -104,8 +108,15 @@ export function App() {
       <ProjectModal
         projects={PROJECTS}
         activeIndex={activeProjectIndex}
-        onClose={() => setActiveProjectIndex(null)}
-        onStepProject={handleStepProject}
+        initialImageSrc={initialLightboxSrc}
+        onClose={() => {
+          setActiveProjectIndex(null);
+          setInitialLightboxSrc(null);
+        }}
+        onStepProject={(delta) => {
+          setInitialLightboxSrc(null);
+          handleStepProject(delta);
+        }}
       />
 
       <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />

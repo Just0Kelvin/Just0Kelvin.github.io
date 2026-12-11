@@ -7,6 +7,7 @@ import { Lightbox, type LightboxImage } from "./Lightbox";
 interface ProjectModalProps {
   projects: Project[];
   activeIndex: number | null;
+  initialImageSrc?: string | null;
   onClose: () => void;
   onStepProject: (delta: number) => void;
 }
@@ -26,6 +27,7 @@ interface GroupedSection {
 export function ProjectModal({
   projects,
   activeIndex,
+  initialImageSrc = null,
   onClose,
   onStepProject,
 }: ProjectModalProps) {
@@ -33,13 +35,6 @@ export function ProjectModal({
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   const project = activeIndex !== null ? projects[activeIndex] ?? null : null;
-
-  useEffect(() => {
-    setLightboxIdx(null);
-    if (scrollBodyRef.current) {
-      scrollBodyRef.current.scrollTop = 0;
-    }
-  }, [activeIndex]);
 
   const { groupedSections, hasGroups, flatIndexed, lightboxImages } = useMemo(() => {
     const mediaList = project?.media ?? [];
@@ -83,6 +78,18 @@ export function ProjectModal({
       lightboxImages: zoomables,
     };
   }, [project]);
+
+  useEffect(() => {
+    if (initialImageSrc) {
+      const idx = lightboxImages.findIndex((img) => img.src === initialImageSrc);
+      setLightboxIdx(idx >= 0 ? idx : null);
+    } else {
+      setLightboxIdx(null);
+    }
+    if (scrollBodyRef.current) {
+      scrollBodyRef.current.scrollTop = 0;
+    }
+  }, [activeIndex, initialImageSrc, lightboxImages]);
 
   useEffect(() => {
     if (!project) return;

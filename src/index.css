@@ -37,14 +37,14 @@
 }
 
 .grad-display-text {
-  background: linear-gradient(110deg, #f8fafc 18%, #93c5fd 62%, #c084fc 100%);
+  background: linear-gradient(110deg, #f8fafc 12%, #60a5fa 44%, #a855f7 74%, #fde047 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .grad-primary-bg {
-  background-image: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 55%, #a855f7 100%);
+  background-image: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 46%, #a855f7 72%, #facc15 100%);
   background-size: 145% 145%;
   background-position: 0% 50%;
 }
@@ -55,8 +55,9 @@
 
 .hero-glow-layer {
   background:
-    radial-gradient(ellipse 46% 52% at 22% 38%, rgba(59, 130, 246, 0.18), transparent 72%),
-    radial-gradient(ellipse 44% 50% at 76% 30%, rgba(168, 85, 247, 0.16), transparent 72%);
+    radial-gradient(ellipse 46% 52% at 22% 38%, rgba(59, 130, 246, 0.2), transparent 72%),
+    radial-gradient(ellipse 42% 48% at 70% 30%, rgba(168, 85, 247, 0.18), transparent 72%),
+    radial-gradient(ellipse 36% 40% at 86% 48%, rgba(250, 204, 21, 0.12), transparent 72%);
   filter: blur(28px);
   animation: ambientDrift 12s ease-in-out infinite alternate;
 }

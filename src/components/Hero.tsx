@@ -1,13 +1,58 @@
+import { useEffect, useState } from "react";
 import { FileText } from "lucide-react";
-import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "motion/react";
 
 interface HeroProps {
   onOpenResume: () => void;
 }
 
+interface PortraitSlide {
+  src: string;
+  alt: string;
+  caption: string;
+  objectPosition: string;
+}
+
+const PORTRAIT_SLIDES: PortraitSlide[] = [
+  {
+    src: "./assets/image%20of%20me.webp",
+    alt: "Kelvin Quach standing behind the UCSB Gaucho Racing Formula SAE race car",
+    caption: "Kelvin Quach · Mechanical Engineering, UCSB",
+    objectPosition: "50% 12%",
+  },
+  {
+    src: "./assets/IMG_8365.webp",
+    alt: "Kelvin Quach suited in a racing helmet inside the Gaucho Racing Formula SAE cockpit at night",
+    caption: "Kelvin Quach · Formula SAE Night Track Testing",
+    objectPosition: "36% 40%",
+  },
+  {
+    src: "./assets/DSC05076.JPG",
+    alt: "Kelvin Quach seated in UCSB Gaucho Racing Car 104 at Formula SAE Michigan",
+    caption: "Kelvin Quach · Car #104 at Formula SAE Michigan",
+    objectPosition: "58% 48%",
+  },
+  {
+    src: "./assets/IMG_6844.CR2.jpg",
+    alt: "Kelvin Quach inspecting the carbon fiber rear wing endplate on Car 104",
+    caption: "Kelvin Quach · Carbon Wing Integration (#104)",
+    objectPosition: "22% 45%",
+  },
+];
+
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Hero({ onOpenResume }: HeroProps) {
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
   const pointerX = useMotionValue(0.5);
   const pointerY = useMotionValue(0.5);
   const springX = useSpring(pointerX, { stiffness: 180, damping: 24 });
@@ -19,6 +64,24 @@ export function Hero({ onOpenResume }: HeroProps) {
   const glareY = useTransform(springY, [0, 1], [0, 100]);
   const glareBackground = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255, 255, 255, 0.16), transparent 58%)`;
 
+  useEffect(() => {
+    PORTRAIT_SLIDES.slice(1).forEach((s) => {
+      const img = new Image();
+      img.src = s.src;
+      if (typeof img.decode === "function") {
+        img.decode().catch(() => {});
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = window.setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % PORTRAIT_SLIDES.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
+
   const handlePortraitMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     pointerX.set((e.clientX - rect.left) / rect.width);
@@ -26,15 +89,38 @@ export function Hero({ onOpenResume }: HeroProps) {
   };
 
   const handlePortraitLeave = () => {
+    setIsPaused(false);
     pointerX.set(0.5);
     pointerY.set(0.5);
   };
+
+  const currentSlide = PORTRAIT_SLIDES[slideIdx];
 
   return (
     <section
       className="relative overflow-hidden border-b border-white/[0.08] py-14 md:py-[4.5rem] lg:pb-[4.75rem]"
       aria-labelledby="hero-heading"
     >
+      {/* Ghosted aerospace capsule, wing & rocket nozzle CAD blueprint blended into dark backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+        style={{
+          maskImage:
+            "radial-gradient(ellipse 84% 84% at 52% 46%, #000 28%, transparent 86%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 84% 84% at 52% 46%, #000 28%, transparent 86%)",
+        }}
+      >
+        <img
+          src="./assets/aerospace-cad-blueprint.jpg"
+          alt=""
+          loading="eager"
+          decoding="async"
+          className="h-full w-full scale-[1.04] object-cover object-center opacity-[0.18] mix-blend-screen"
+        />
+      </div>
+
       <div
         className="hero-glow-layer pointer-events-none absolute -top-[18%] -left-[10%] -right-[10%] h-[580px]"
         aria-hidden="true"
@@ -126,6 +212,7 @@ export function Hero({ onOpenResume }: HeroProps) {
           className="w-full max-w-[300px] justify-self-start lg:max-w-[360px] lg:justify-self-end"
         >
           <motion.div
+            onMouseEnter={() => setIsPaused(true)}
             onMouseMove={handlePortraitMove}
             onMouseLeave={handlePortraitLeave}
             style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
@@ -133,22 +220,79 @@ export function Hero({ onOpenResume }: HeroProps) {
             transition={{ type: "spring", stiffness: 300, damping: 26 }}
             className="grad-primary-bg group relative aspect-[4/5] overflow-hidden rounded-lg p-[1.5px] shadow-[0_22px_48px_rgba(0,0,0,0.52)] hover:shadow-[0_26px_56px_rgba(59,130,246,0.22)]"
           >
-            <img
-              src="./assets/image%20of%20me.webp"
-              alt="Kelvin Quach standing behind the UCSB Gaucho Racing Formula SAE race car"
-              loading="eager"
-              decoding="async"
-              className="h-full w-full rounded-[7px] bg-[#111622] object-cover object-[center_12%] transition-transform duration-300 group-hover:scale-[1.025]"
-            />
+            <div className="relative h-full w-full overflow-hidden rounded-[7px] bg-[#111622] transition-transform duration-300 group-hover:scale-[1.02]">
+              <AnimatePresence initial={false}>
+                <motion.img
+                  key={currentSlide.src}
+                  src={currentSlide.src}
+                  alt={currentSlide.alt}
+                  loading="eager"
+                  decoding="sync"
+                  style={{
+                    objectPosition: currentSlide.objectPosition,
+                    willChange: "transform",
+                  }}
+                  initial={{ x: "100%" }}
+                  animate={{ x: "0%" }}
+                  exit={{ x: "-100%" }}
+                  transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              </AnimatePresence>
+
+              {/* Subtle bottom scrim & slide indicator pills */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-16 bg-gradient-to-t from-[#0b0e14]/70 to-transparent"
+              />
+              <div
+                className="absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/15 bg-[#0b0e14]/65 px-2.5 py-1"
+                role="tablist"
+                aria-label="Portrait slides"
+              >
+                {PORTRAIT_SLIDES.map((s, idx) => {
+                  const active = idx === slideIdx;
+                  return (
+                    <button
+                      key={s.src}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      aria-label={`Show portrait ${idx + 1}`}
+                      onClick={() => setSlideIdx(idx)}
+                      className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
+                        active
+                          ? "grad-primary-bg w-5"
+                          : "w-1.5 bg-white/40 hover:bg-white/75"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
             <motion.div
               aria-hidden="true"
               style={{ background: glareBackground }}
-              className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+              className="pointer-events-none absolute inset-0 z-[5] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
             />
           </motion.div>
-          <figcaption className="mt-3 font-mono text-[0.72rem] tracking-[0.06em] text-[#6f7d90]">
-            Kelvin Quach · Mechanical Engineering, UC Santa Barbara
-          </figcaption>
+
+          {/* Fixed-height caption container prevents any layout height change across slides */}
+          <div className="relative mt-3 h-5 overflow-hidden">
+            <AnimatePresence initial={false} mode="wait">
+              <motion.figcaption
+                key={currentSlide.caption}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2 }}
+                className="truncate font-mono text-[0.72rem] tracking-[0.06em] text-[#6f7d90]"
+              >
+                {currentSlide.caption}
+              </motion.figcaption>
+            </AnimatePresence>
+          </div>
         </motion.figure>
       </div>
     </section>

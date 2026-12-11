@@ -64,6 +64,8 @@ export interface Project {
   thumbnailAlt?: string;
   thumbnailLight?: boolean;
   thumbnailContain?: boolean;
+  thumbnailBlurFill?: boolean;
+  thumbnailBg?: string;
   thumbnailScale?: number;
   role?: string;
   timeline?: string;

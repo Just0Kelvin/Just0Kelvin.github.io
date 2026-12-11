@@ -79,10 +79,16 @@ export function Hero({ onOpenResume }: HeroProps) {
     return () => window.clearInterval(timer);
   }, [isPaused]);
 
-  const handleTrackComplete = () => {
+  const handleTrackTransitionEnd = (e: React.TransitionEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget || e.propertyName !== "transform") return;
     if (trackIdx === PORTRAIT_SLIDES.length) {
       setInstantReset(true);
       setTrackIdx(0);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setInstantReset(false);
+        });
+      });
     }
   };
 
@@ -220,22 +226,6 @@ export function Hero({ onOpenResume }: HeroProps) {
           style={{ perspective: 900 }}
           className="w-full max-w-[300px] justify-self-start lg:max-w-[360px] lg:justify-self-end"
         >
-          {/* Prominent ME heading above the portrait showcase */}
-          <div className="mb-2.5 flex items-baseline justify-between px-0.5">
-            <div className="flex items-center gap-2.5">
-              <span className="grad-display-text font-sans text-[1.5rem] font-extrabold tracking-[0.18em] leading-none sm:text-[1.7rem]">
-                ME
-              </span>
-              <span
-                aria-hidden="true"
-                className="grad-primary-bg block h-[2px] w-8 rounded-full"
-              />
-            </div>
-            <span className="font-mono text-[0.7rem] tracking-[0.12em] text-[#6f7d90] tabular-nums">
-              0{activeSlideIdx + 1} / 0{PORTRAIT_SLIDES.length}
-            </span>
-          </div>
-
           <motion.div
             onMouseEnter={() => setIsPaused(true)}
             onMouseMove={handlePortraitMove}
@@ -246,22 +236,24 @@ export function Hero({ onOpenResume }: HeroProps) {
             className="grad-primary-bg group relative aspect-[4/5] overflow-hidden rounded-lg p-[1.5px] shadow-[0_22px_48px_rgba(0,0,0,0.52)] hover:shadow-[0_26px_56px_rgba(59,130,246,0.22)]"
           >
             <div className="relative h-full w-full overflow-hidden rounded-[7px] bg-[#111622] transition-transform duration-300 group-hover:scale-[1.02]">
-              {/* Pre-mounted continuous horizontal track for silky 60fps right-to-left sliding */}
-              <motion.div
-                className="flex h-full w-full"
-                style={{ willChange: "transform" }}
-                animate={{ x: `-${trackIdx * 100}%` }}
-                transition={
-                  instantReset
-                    ? { duration: 0 }
-                    : { duration: 0.68, ease: [0.22, 1, 0.36, 1] }
-                }
-                onAnimationComplete={handleTrackComplete}
+              {/* Hardware-composited horizontal carousel track */}
+              <div
+                onTransitionEnd={handleTrackTransitionEnd}
+                style={{
+                  width: `${TRACK_SLIDES.length * 100}%`,
+                  transform: `translate3d(-${(trackIdx * 100) / TRACK_SLIDES.length}%, 0, 0)`,
+                  transition: instantReset
+                    ? "none"
+                    : "transform 750ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  willChange: "transform",
+                }}
+                className="flex h-full"
               >
                 {TRACK_SLIDES.map((slide, idx) => (
                   <div
                     key={`${slide.src}-${idx}`}
-                    className="h-full w-full shrink-0 overflow-hidden"
+                    style={{ width: `${100 / TRACK_SLIDES.length}%` }}
+                    className="h-full shrink-0 overflow-hidden"
                   >
                     <img
                       src={slide.src}
@@ -274,7 +266,7 @@ export function Hero({ onOpenResume }: HeroProps) {
                     />
                   </div>
                 ))}
-              </motion.div>
+              </div>
 
               {/* Subtle bottom scrim & slide indicator pills */}
               <div
